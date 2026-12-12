@@ -695,6 +695,7 @@ mvn clean verify     # тесты + отчёт JaCoCo + проверка пор�
 
 | Файл | О чём |
 |---|---|
+| [`docs/lab8-vue/LAB9_AGENT_HANDOFF.md`](docs/lab8-vue/LAB9_AGENT_HANDOFF.md) | передача варианта на Vue в ЛР 9: состояние, окружение, изменения, долги |
 | [`docs/lab8-vue/VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md) | **Vue с нуля на этом проекте**: SPA, компоненты, реактивность, роутер, Pinia, JWT, STOMP, задания ЛР 8, вопросы на защите |
 | [`docs/lab8/LAB8_DEFENSE.md`](docs/lab8/LAB8_DEFENSE.md) | версия на Thymeleaf — **как защитить ЛР 8**: теория с нуля, как работает каждое задание по шагам, план показа, вопросы преподавателя с ответами |
 | [`docs/lab8/HTMX_GUIDE.md`](docs/lab8/HTMX_GUIDE.md) | веб-интерфейс Thymeleaf + HTMX с нуля: теория, каждый атрибут `hx-*`, HTTP-запросы по шагам, CSRF, WebSocket, вопросы на защите |
