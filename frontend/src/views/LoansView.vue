@@ -108,7 +108,7 @@ async function giveBack(loan) {
               <tr v-for="loan in loans" :key="loan.id" :class="{ arrived: arrived.has(loan.id) }">
                 <td><RouterLink :to="`/books/${loan.isbn}`">{{ loan.title }}</RouterLink></td>
                 <td>{{ loan.readerName }} <small class="muted">{{ loan.cardNumber }}</small></td>
-                <td>
+                <td class="due">
                   {{ formatDate(loan.dueOn) }}
                   <span v-if="loan.overdue" class="stamp">ПРОСРОЧЕНО</span>
                 </td>
@@ -128,6 +128,7 @@ async function giveBack(loan) {
 .table-title { margin-bottom: 1rem; }
 .live-badge { font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 999px; background: var(--shelf); color: var(--ink-soft); }
 .live-badge.online { background: var(--spine-tint); color: var(--spine); }
+.due { white-space: nowrap; }
 .stamp { margin-left: 0.5rem; }
-@media (max-width: 900px) { .desk { grid-template-columns: 1fr; } .issue { position: static; } }
+@media (max-width: 1000px) { .desk { grid-template-columns: 1fr; } .issue { position: static; } }
 </style>
