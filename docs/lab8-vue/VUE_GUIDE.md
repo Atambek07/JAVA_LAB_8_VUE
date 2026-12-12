@@ -113,7 +113,7 @@ frontend/
 ├── package.json            зависимости и команды (dev, build, test)
 └── src/
     ├── main.js             точка входа: создаёт приложение, подключает Pinia, роутер, шрифты, стили
-    ├── App.vue             общий макет: шапка с меню по ролям, <RouterView>, подвал, уведомления
+    ├── App.vue             общий макет: шапка с меню по ролям, <RouterView>, уведомления
     ├── router.js           таблица «адрес → страница», защита страниц по ролям
     ├── access.js           функция «пускать ли на страницу» (её проверяют тесты)
     ├── api/
@@ -425,7 +425,7 @@ client = new Client({
 
 | Задание ЛР 8 | Как было | Как сделано во Vue | Файлы |
 |---|---|---|---|
-| 1. Макет и страницы ошибок | `layout.html`, `th:replace`, `error/403.html` | `App.vue` (шапка, меню по ролям, подвал), страницы 403 и 404 | `App.vue`, `views/ForbiddenView.vue`, `views/NotFoundView.vue` |
+| 1. Макет и страницы ошибок | `layout.html`, `th:replace`, `error/403.html` | `App.vue` (шапка, меню по ролям), страницы 403 и 404 | `App.vue`, `views/ForbiddenView.vue`, `views/NotFoundView.vue` |
 | 2. Каталог и карточка | `CatalogPageController`, таблица | таблица с корешками, пагинация по 10, поиск, параметры в адресе; карточка с обложкой и данными Open Library | `views/CatalogView.vue`, `views/BookView.vue` |
 | 3. Формы | `th:field`, `@Valid`, PRG, flash, `@Version` | `v-model`, ошибки под полями (свои + 400), переход на карточку и flash, конфликт версий с кнопкой обновления | `views/BookFormView.vue` |
 | 4. HTMX | `hx-get`, `hx-delete`, фрагменты | реактивность: `watch` с задержкой 300 мс, пагинация без перезагрузки, удаление с подтверждением и анимацией | `views/CatalogView.vue`, `components/ConfirmDialog.vue` |

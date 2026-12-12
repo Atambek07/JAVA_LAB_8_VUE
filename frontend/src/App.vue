@@ -1,6 +1,6 @@
 <script setup>
 // Корневой компонент: общий макет всех страниц (задание 1) — шапка с меню по ролям,
-// место для текущей страницы (<RouterView>), подвал и всплывающие уведомления.
+// место для текущей страницы (<RouterView>) и всплывающие уведомления.
 import { watch } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { useAuthStore } from './stores/auth'
@@ -101,13 +101,6 @@ watch(
     <RouterView />
   </main>
 
-  <footer class="colophon">
-    <div class="colophon-inner">
-      <span>Лабораторная работа № 8, интерфейс на Vue 3</span>
-      <span>Данные приходят из REST API на Spring Boot, изменения — по WebSocket</span>
-    </div>
-  </footer>
-
   <NoticeStack />
 </template>
 
@@ -157,18 +150,7 @@ watch(
 .btn.brass { background: #e9d8a6; border-color: #e9d8a6; color: var(--ink); }
 .btn.brass:hover { background: #f1e5c2; }
 
-main { min-height: calc(100vh - 68px - 72px); }
-
-.colophon { border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.85rem; }
-.colophon-inner {
-  width: min(1180px, 100% - 2.5rem);
-  margin: 0 auto;
-  padding: 1.5rem 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-}
+main { min-height: calc(100vh - 68px); }
 
 @media (max-width: 820px) {
   .masthead-inner { flex-wrap: wrap; gap: 0.6rem 1rem; padding: 0.7rem 0; }

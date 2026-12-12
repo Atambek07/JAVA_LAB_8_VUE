@@ -64,7 +64,7 @@ async function submit() {
 .auth {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  min-height: calc(100vh - 68px - 72px);
+  min-height: calc(100vh - 68px);
 }
 .auth-art {
   background: var(--ink);
