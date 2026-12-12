@@ -1,4 +1,4 @@
-# ЛР 8 — Веб-интерфейс на Thymeleaf и HTMX, уведомления через WebSocket
+# ЛР 8 (вариант на Vue 3) — веб-интерфейс SPA, вход по JWT, обновления через WebSocket
 
 **Курс Java** · Кыргызский государственный технический университет им. И. Раззакова
 
@@ -6,15 +6,20 @@
 ![Spring Boot 4.1.2](https://img.shields.io/badge/Spring%20Boot-4.1.2-6DB33F?logo=springboot)
 ![Spring Security 7.1.2](https://img.shields.io/badge/Spring%20Security-7.1.2-6DB33F?logo=springsecurity)
 ![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql)
-![Thymeleaf](https://img.shields.io/badge/Thymeleaf-3.1-005F0F?logo=thymeleaf)
-![HTMX 2](https://img.shields.io/badge/HTMX-2.0.11-3366CC)
-![Tests 283](https://img.shields.io/badge/tests-283%20passed-brightgreen)
-![Coverage 86.1%](https://img.shields.io/badge/coverage-86.1%25-brightgreen)
+![Vue 3](https://img.shields.io/badge/Vue-3.5-42B883?logo=vuedotjs)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite)
+![Tests](https://img.shields.io/badge/tests-252%20%2B%207%20passed-brightgreen)
+![Coverage 84.3%](https://img.shields.io/badge/coverage-84.3%25-brightgreen)
+
+> Это **второй вариант ЛР 8**: интерфейс переписан с Thymeleaf + HTMX на одностраничное
+> приложение (SPA) на **Vue 3**. Версия на Thymeleaf остаётся в
+> [`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8). Как устроен Vue — с нуля в
+> [`docs/lab8-vue/VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md).
 
 ## Содержание
 
 1. [О проекте](#о-проекте)
-2. [Что нового в ЛР 8](#что-нового-в-лр-8)
+2. [Что нового в ЛР 8 (Vue)](#что-нового-в-лр-8-vue)
 3. [Все возможности системы](#все-возможности-системы)
 4. [Технологии и версии](#технологии-и-версии)
 5. [Архитектура](#архитектура)
@@ -40,34 +45,43 @@
 
 **«Библиотека»** — система учёта каталога книг, читателей и выдач: выдача и возврат с проверкой
 бизнес-правил (лимит по категории читателя, просрочки, свободные экземпляры), поиск, отчёты,
-учётные записи с ролями. Два способа работы: **REST API** с JWT (ЛР 3–7) и с ЛР 8 —
-**веб-интерфейс** в браузере (Thymeleaf + HTMX, вход через форму, обновления в реальном
-времени по WebSocket). Страницы работают через тот же сервисный слой, что и API.
+учётные записи с ролями. Состоит из двух приложений:
 
-**Цель ЛР 8** (из методички): научиться формировать HTML-страницы на стороне сервера
-шаблонизатором Thymeleaf; освоить обработку и валидацию HTML-форм; научиться частично обновлять
-страницу без перезагрузки средствами HTMX; освоить настройку Spring Security для
-веб-интерфейса со входом через форму; научиться передавать уведомления клиентам в реальном
-времени по протоколу WebSocket (STOMP).
+- **бэкенд** — Spring Boot, REST API с JWT (ЛР 3–7), WebSocket/STOMP для уведомлений;
+- **фронтенд** — SPA на Vue 3 в папке `frontend/`: каталог, карточки, формы, выдачи, «Мои книги»,
+  отчёты; данные берёт только из REST API, изменения получает по WebSocket.
 
-**Место в цепочке:** основано на ЛР 7 ([`JAVA_LAB_7`](https://github.com/Atambek07/JAVA_LAB_7)),
-следующая — ЛР 9 (Docker, профили, Actuator, метрики).
+**Цель ЛР 8** (из методички): веб-интерфейс к системе — страницы и макет, обработка и
+валидация форм, частичное обновление страницы без перезагрузки, безопасность веб-интерфейса,
+уведомления в реальном времени по WebSocket (STOMP). В этом варианте те же задания решены
+средствами SPA: вместо серверных шаблонов — компоненты Vue, вместо HTMX — реактивность Vue,
+вместо входа через форму и сессии — JWT.
 
-## Что нового в ЛР 8
+**Место в цепочке:** основано на ЛР 8 ([`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8),
+бэкенд ЛР 7 + веб на Thymeleaf), следующая — ЛР 9 на Vue (Docker, профили, Actuator, метрики).
+
+## Что нового в ЛР 8 (Vue)
 
 | Задание | Что сделано | Где в коде | Как проверить |
 |---|---|---|---|
-| 1. Шаблоны и макет | `spring-boot-starter-thymeleaf`; `fragments/layout.html` (head, меню по ролям через `sec:authorize`, подвал) на всех страницах через `th:replace`; страницы `error/403`, `404`, `500`, `4xx` | `templates/fragments/layout.html`, `templates/error/*.html`, `static/css/app.css` | `WebSecurityIntegrationTest` (меню по ролям, страницы 403/404) |
-| 2. Каталог | `CatalogPageController`: `GET /books` — 10 книг на странице, поиск по названию и автору, параметры в ссылках страниц; `GET /books/{isbn}` — карточка с обложкой | `web/CatalogPageController.java`, `templates/books/list.html`, `books/view.html` | `WebPagesIntegrationTest.catalog_*`, `card_*` |
-| 3. Формы | `/books/new`, `/books/{isbn}/edit`: `th:object`/`th:field`/`th:errors`, `@Valid`, PRG + flash-сообщение, конфликт версий на форме | `web/BookFormPageController.java`, `web/BookForm.java`, `templates/books/form.html` | `WebPagesIntegrationTest.create_*`, `edit_*` |
-| 4. HTMX 2 | поиск при вводе (`keyup changed delay:300ms`), пагинация без перезагрузки, фрагмент `books/list :: table` по `HX-Request`, удаление `hx-delete` + `hx-confirm` | `templates/books/list.html`, `CatalogPageController` | `htmxRequest_returnsOnlyTableFragment`, `htmxDelete_*` |
-| 5. Безопасность веба | вторая `SecurityFilterChain`: API — `securityMatcher("/api/**")` + `@Order(1)`; веб — `formLogin` (`/login`), `logout`, сессия, CSRF (в `<meta>` и `hx-headers`) | `config/SecurityConfig.java`, `web/LoginPageController.java`, `web/PageModelAdvice.java` | `WebSecurityIntegrationTest` (8 сценариев на настоящем Tomcat) |
-| 6. Выдачи | `GET /loans`: форма выдачи, таблица с отметкой просрочки, «Возврат» — HTMX, ошибки над формой (`hx-swap-oob`); `GET /me/loans` — выдачи читателя; страница «Отчёты» | `web/LoansPageController.java`, `ReaderPageController.java`, `ReportsPageController.java` | `WebPagesIntegrationTest.htmxIssue_*`, `myLoans_*` |
-| 7. WebSocket | `/ws` + брокер `/topic`; `LoanEvent` → `@TransactionalEventListener(AFTER_COMMIT)` → `/topic/loans`; страница выдач обновляет таблицу; права на STOMP-сообщения | `config/WebSocketConfig.java`, `WebSocketSecurityConfig.java`, `service/LoanEventNotifier.java`, `static/js/app.js` | `WebSocketIntegrationTest` (настоящий STOMP-клиент); вручную — две вкладки |
-| **Доп. задание** | ежедневно 09:00: выдачи со сроком через 2 дня → `convertAndSendToUser` в `/user/queue/notifications`; всплывающее сообщение на страницах читателя | `service/DueSoonNotifier.java`, `PageModelAdvice.dueSoon` | `DueSoonNotifierTest`, `dueSoonNotification_onlyToOwner` |
+| 1. Макет и страницы ошибок | `App.vue`: шапка с меню по ролям, имя и роль, индикатор WebSocket, подвал; страницы 403 и 404 | `frontend/src/App.vue`, `views/ForbiddenView.vue`, `views/NotFoundView.vue` | войти читателем и библиотекарем — меню разное; `/nope` → 404 |
+| 2. Каталог и карточка | таблица по 10 книг с «корешками», поиск по названию и автору, пагинация; параметры в адресе; карточка с обложкой, наличием и сведениями Open Library | `views/CatalogView.vue`, `views/BookView.vue`, `components/BookCover.vue`, `components/CopiesMeter.vue` | поиск «java» → адрес `?title=java`, «Найдено: 2» |
+| 3. Формы | добавление и правка книги: свои проверки + ошибки сервера 400 под полями, введённое не теряется, переход на карточку и одноразовое сообщение, конфликт версий (`@Version`) с кнопкой «Загрузить свежие данные» | `views/BookFormView.vue`, `stores/notices.js` | две правки одной книги — плашка о конфликте |
+| 4. Без перезагрузки (вместо HTMX) | поиск при вводе с задержкой 300 мс, пагинация, удаление с окном подтверждения и анимацией строки | `views/CatalogView.vue`, `components/ConfirmDialog.vue` | DevTools → Network: один запрос `/api/books/search` после ввода |
+| 5. Безопасность веба | вход и регистрация по JWT, обновление токена по refresh, защита маршрутов по ролям, недоступные кнопки не показываются; на сервере веб-цепочка стала stateless без формы входа и CSRF | `stores/auth.js`, `api/http.js`, `access.js`, `router.js`, `config/SecurityConfig.java` | читатель на `/loans` → страница 403 |
+| 6. Выдачи и «Мои книги» | форма выдачи + таблица с штампом «ПРОСРОЧЕНО», ошибки правил над формой, «Принять»; «Мои книги» — карточки с отсчётом дней | `views/LoansView.vue`, `views/MyLoansView.vue` | выдать книгу без экземпляров → ошибка над формой |
+| 7. WebSocket | STOMP по JWT в кадре CONNECT; таблица выдач обновляется у всех, новая строка подсвечивается | `stores/realtime.js`, `config/StompJwtAuthenticationInterceptor.java`, `config/WebSocketConfig.java` | `WebSocketIntegrationTest`; выдача через API видна в открытой странице |
+| **Доп. задание** | личные напоминания `/user/queue/notifications` всплывают у читателя; при входе — напоминания о книгах со сроком ≤ 2 дней | `App.vue`, `components/NoticeStack.vue`, `service/DueSoonNotifier.java` | `dueSoonNotification_onlyToOwner` |
 
-Решения пользователя: HTMX и STOMP-клиент — WebJars (без CDN), поиск — два поля, «Отчёты» —
-готовые отчёты ЛР 4–7. REST API ЛР 3–7 не изменился.
+**Изменения бэкенда** относительно `JAVA_LAB_8`:
+
+| Что | Было | Стало |
+|---|---|---|
+| Веб-страницы | `*PageController`, `templates/`, `static/`, Thymeleaf, HTMX, WebJars | удалены — интерфейс в `frontend/` |
+| Веб-цепочка безопасности (`@Order(2)`) | `formLogin`, сессия, CSRF | stateless, без CSRF; открыты только `/ws` и `/error` |
+| Вход в WebSocket | cookie сессии + CSRF-токен в CONNECT | JWT в заголовке `Authorization` кадра CONNECT (`StompJwtAuthenticationInterceptor`), CSRF для STOMP отключён, `/ws` только с адресов `app.web.allowed-origins` |
+| `LoanResponse` | `id, isbn, cardNumber, issuedOn, dueOn, returnedOn, overdue` | + `title`, `readerName` (старые поля не изменились) |
+| REST API ЛР 3–7 | — | без изменений |
 
 ## Все возможности системы
 
@@ -89,9 +103,9 @@ Mockito / `@WebMvcTest` / `@DataJpaTest` / Testcontainers, JaCoCo ≥ 60 %; до
 **ЛР 6 — безопасность:** учётные записи и роли, BCrypt, JWT, refresh-токены, правила
 доступа по URL и методам, читатель видит только свои данные, 401/403 в ProblemDetail.
 
-**ЛР 8 — веб-интерфейс:** страницы каталога, карточки, форм книги, выдач, «Мои книги» и
-отчётов; вход через форму; поиск и операции без перезагрузки (HTMX); обновление таблицы
-выдач и напоминания читателям в реальном времени (WebSocket/STOMP).
+**ЛР 8 — веб-интерфейс (вариант на Vue 3):** SPA с каталогом, карточкой, формами книги,
+выдачами, «Мои книги», отчётами, регистрацией и входом по JWT; поиск и операции без
+перезагрузки; обновление таблицы выдач и напоминания читателям в реальном времени (STOMP по JWT).
 
 **ЛР 7 — интеграция и многопоточность:** сведения о книгах из Open Library с тайм-аутами,
 кэшем и повторными попытками; параллельный пакетный запрос на виртуальных потоках; счётчик
@@ -123,13 +137,20 @@ Mockito / `@WebMvcTest` / `@DataJpaTest` / Testcontainers, JaCoCo ≥ 60 %; до
 | `jacoco-maven-plugin` | 0.8.12 | покрытие, порог 60 % |
 | PostgreSQL (Docker) | 17 | база данных |
 | Open Library API | — | внешний сервис `https://openlibrary.org/isbn/{isbn}.json` |
-| `spring-boot-starter-thymeleaf` | Thymeleaf 3.1 | серверные HTML-шаблоны (ЛР 8) |
-| `thymeleaf-extras-springsecurity6` | 3.1.5.RELEASE | `sec:authorize`, `sec:authentication` в шаблонах |
-| `htmx.org` (WebJar) | 2.0.11 | частичное обновление страниц |
 | `spring-boot-starter-websocket` | 4.1.2 | WebSocket + STOMP, простой брокер |
 | `spring-security-messaging` | 7.1.2 | права на STOMP-сообщения (`@EnableWebSocketSecurity`) |
-| `@stomp/stompjs` (WebJar `stomp__stompjs`) | 7.3.0 | STOMP-клиент в браузере |
-| `webjars-locator-lite` | 1.1.5 | пути `/webjars/...` без номера версии |
+
+**Фронтенд** (`frontend/package.json`, Node.js 24, npm 11):
+
+| Пакет | Версия | Зачем |
+|---|---|---|
+| `vue` | 3.5 | компоненты и реактивность |
+| `vue-router` | 5.7 | страницы без перезагрузки, защита по ролям |
+| `pinia` | 4.1 | общее состояние: вход, уведомления, WebSocket |
+| `@stomp/stompjs` | 7.5 | STOMP-клиент |
+| `@fontsource/unbounded`, `@fontsource/golos-text` | 5.x | шрифты с кириллицей без CDN |
+| `vite`, `@vitejs/plugin-vue` | 8.4, 6.1 | сервер разработки с прокси на бэкенд, сборка |
+| `vitest`, `jsdom`, `@vue/test-utils` | 5.1, 31, 2.6 | тесты фронтенда |
 
 
 ## Архитектура
@@ -170,12 +191,21 @@ Library, 413/415 — файлы). Фоновые потоки: виртуаль�
 | `kg.course.library.service` | безопасность ЛР 6 + ЛР 7: `OpenLibraryClient`, `BookDetailsService`, `ViewCounter`, `CoverService`, `CoverThumbnailer`, `BookImportService`, `OverdueReportService` |
 | `kg.course.library.web` | контроллеры, DTO, `ApiExceptionHandler` |
 
-**ЛР 8 — две цепочки безопасности.** Запрос `/api/**` (и Swagger) обрабатывает API-цепочка
-(`@Order(1)`, JWT, без сессий и CSRF), всё остальное — веб-цепочка (`@Order(2)`: вход через форму,
-сессия, CSRF). Страницы (`*PageController`, `@Controller`) вызывают те же сервисы, что и REST
-(`LibraryService`, `CoverService` …), и возвращают имя шаблона или фрагмент для HTMX. Ошибки
-страниц — HTML (`error/<код>.html`), ошибки API — ProblemDetail. События выдачи после фиксации
-транзакции уходят в `/topic/loans` (STOMP), браузер перечитывает таблицу.
+**ЛР 8 (Vue) — два приложения.** Браузер загружает SPA с сервера разработки Vite (`:5173`);
+Vite пересылает `/api/**` и `/ws` на Spring Boot (`:8080`), поэтому для браузера всё на одном
+адресе и CORS для REST не нужен.
+
+```
+Браузер ── http://localhost:5173 ── Vite ──┬── /api/**  → Spring Boot :8080 (REST, JWT)
+  Vue: views → api/http.js (Bearer JWT)     └── /ws     → STOMP (JWT в кадре CONNECT)
+  Pinia: auth, notices, realtime
+```
+
+Запрос `/api/**` (и Swagger) обрабатывает API-цепочка (`@Order(1)`, JWT); всё остальное —
+stateless-цепочка (`@Order(2)`), где открыты только `/ws` и `/error`. Пользователь WebSocket
+проверяется в кадре STOMP CONNECT (`StompJwtAuthenticationInterceptor`), права на подписки — в
+`WebSocketSecurityConfig`. События выдачи после фиксации транзакции уходят в `/topic/loans`,
+SPA перечитывает таблицу через REST.
 
 ## Структура проекта
 
@@ -185,13 +215,17 @@ library/
 ├── compose.yaml                    # PostgreSQL 17 (контейнер library-postgres, порт ${DB_PORT:-6767})
 ├── books.csv                       # каталог для импорта (ЛР 2, подходит для POST /api/books/import)
 ├── README.md
-├── docs/lab3 … lab7/               # документация по лабам
+├── frontend/                       # SPA на Vue 3 (подробно — docs/lab8-vue/VUE_GUIDE.md, раздел 4)
+│   ├── package.json, vite.config.js
+│   └── src/ App.vue, router.js, api/, stores/, views/, components/, styles/
+├── docs/lab3 … lab8/               # документация по лабам (lab8 — версия на Thymeleaf)
+├── docs/lab8-vue/                  # документация варианта на Vue
 ├── storage/                        # создаётся при работе: covers/, reports/ (в .gitignore)
 └── src/
     ├── main/java/kg/course/library/
     │   ├── LibraryService.java     # книги, читатели, выдачи; блокировка строки при выдаче
     │   ├── PersonService.java      # CRUD персон с ИНН (только ADMIN)
-    │   ├── config/                 # Security, OpenApi, Library (Clock), OpenLibrary, Background
+    │   ├── config/                 # Security, WebSocket (STOMP по JWT), OpenApi, Library (Clock), OpenLibrary, Background
     │   ├── entity/                 # JPA-сущности
     │   ├── repository/             # репозитории и спецификации
     │   ├── service/                # JWT (ЛР 6); Open Library, файлы, отчёты, счётчик (ЛР 7)
@@ -202,7 +236,7 @@ library/
     └── test/java/kg/course/library/
         ├── service/                # Open Library (клиент, кэш, повторы), пакет, гонка, обложки, отчёт
         ├── security/               # SecurityMatrixTest, AuthIntegrationTest, …
-        ├── web/                    # BookControllerTest, BookDetailsControllerTest, ReportFilesControllerTest
+        ├── web/                    # BookControllerTest, BookDetailsControllerTest, ReportFilesControllerTest, WebSocketIntegrationTest
         ├── repository/             # RepositoryTest (@DataJpaTest)
         ├── entity/                 # EntitiesValidationTest
         └── *.java                  # LastCopyRaceTest, BookFilesIntegrationTest, LibraryServiceTest, …
@@ -285,6 +319,7 @@ storage/
 | Maven 3.8+ (wrapper в проекте нет) | `mvn -v` |
 | Docker + Docker Compose | `docker --version`, `docker compose version` |
 | Docker без sudo (для Testcontainers) | `docker ps` выполняется без ошибки прав |
+| Node.js 20+ и npm (для фронтенда) | `node -v`, `npm -v` |
 | Доступ к `openlibrary.org` (только для `…/details`; тестам не нужен) | `curl -sI https://openlibrary.org/isbn/9780134685991.json` → `302` |
 | `curl`, `jq`, `file` (для примеров) | `curl --version`, `jq --version` |
 
@@ -293,8 +328,8 @@ storage/
 **1. Клонировать**
 
 ```bash
-git clone git@github.com:Atambek07/JAVA_LAB_7.git
-cd JAVA_LAB_7
+git clone git@github.com:Atambek07/JAVA_LAB_8_VUE.git
+cd JAVA_LAB_8_VUE
 ```
 
 **2. Переменные окружения** (значения придумайте сами, в файлы не записывайте)
@@ -328,7 +363,7 @@ docker exec library-postgres pg_isready -U library -d library
 
 ```bash
 mvn clean verify
-# ожидается: Tests run: 283, Failures: 0 … All coverage checks have been met … BUILD SUCCESS
+# ожидается: Tests run: 252, Failures: 0 … All coverage checks have been met … BUILD SUCCESS
 ```
 
 **6. Запуск приложения**
@@ -342,7 +377,19 @@ mvn spring-boot:run
 Environment variables указать `DB_PASSWORD`, `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`
 (и при желании `APP_STORAGE_DIR` абсолютным путём).
 
-**7. Проверить, что всё поднялось**
+**7. Фронтенд** (в другом терминале)
+
+```bash
+cd frontend
+npm ci
+npm test          # ожидается: Tests 7 passed
+npm run dev       # ожидается: Local: http://localhost:5173/
+```
+
+Открыть <http://localhost:5173>. Если бэкенд не на `:8080`, задайте `BACKEND_URL=http://localhost:<порт>`
+перед `npm run dev`. Сборка для выкладки — `npm run build` (папка `frontend/dist/`).
+
+**8. Проверить, что всё поднялось**
 
 ```bash
 curl -s 'localhost:8080/api/books?size=1' | jq .totalElements     # ожидается: 4
@@ -371,6 +418,8 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/api/books/9785446109606/
 | `APP_OVERDUE_CRON` → `app.reports.overdue-cron` | нет | `0 0 8 * * *` | расписание отчёта (cron Spring: сек мин час день месяц день_недели) |
 | `spring.jpa.hibernate.ddl-auto` | — | `validate` | схему меняет только Flyway |
 | `spring.jpa.show-sql` | — | `true` | SQL в логе (видно `for no key update` при выдаче) |
+| `APP_WEB_ALLOWED_ORIGINS` → `app.web.allowed-origins` | нет | `http://localhost:5173,http://127.0.0.1:5173` | с каких адресов страницы разрешено открывать WebSocket `/ws` |
+| `BACKEND_URL` (фронтенд, `vite.config.js`) | нет | `http://localhost:8080` | куда Vite пересылает `/api` и `/ws` |
 
 Профилей Spring пока нет (появятся в ЛР 9).
 
@@ -385,9 +434,9 @@ curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/api/books/9785446109606/
 | Файлы отчётов | на диске `./storage/reports/`; по API — `/api/reports/files` |
 | Внешний сервис | `https://openlibrary.org/isbn/{isbn}.json` |
 
-| Веб-интерфейс | <http://localhost:8080/books> (вход — <http://localhost:8080/login>) |
-| Выдачи, «Мои книги», отчёты | `/loans`, `/me/loans`, `/reports` |
-| WebSocket (STOMP) | `ws://localhost:8080/ws`: `/topic/loans`, `/user/queue/notifications` |
+| Веб-интерфейс (SPA, Vite) | <http://localhost:5173> (каталог `/books`, вход `/login`, регистрация `/register`) |
+| Выдачи, «Мои книги», отчёты | `/loans`, `/me/loans`, `/reports` на `:5173` |
+| WebSocket (STOMP) | `ws://localhost:5173/ws` (через Vite) → `ws://localhost:8080/ws`: `/topic/loans`, `/user/queue/notifications` |
 
 Actuator и метрик в ЛР 8 нет (ЛР 9).
 
@@ -425,18 +474,19 @@ curl localhost:8080/api/readers -H "Authorization: Bearer $TOKEN"
 
 В Swagger UI: **Authorize** → вставить `accessToken` (без слова `Bearer`).
 
-**Веб-страницы (ЛР 8).** Без входа защищённая страница перенаправляет на `/login`, без прав —
-страница 403; недоступные пункты меню и кнопки не выводятся.
+**Страницы SPA (ЛР 8, Vue).** Без входа защищённая страница открывает `/login` и после входа
+возвращает обратно, без прав — страница 403; недоступные пункты меню и кнопки не выводятся.
+Это удобство интерфейса — права проверяет сервер (таблица выше).
 
 | Страница | Аноним | READER | LIBRARIAN | ADMIN |
 |---|:-:|:-:|:-:|:-:|
-| `/login`, `/books`, `/books/{isbn}` | ✅ | ✅ | ✅ | ✅ |
+| `/login`, `/register`, `/books`, `/books/{isbn}` | ✅ | ✅ | ✅ | ✅ |
 | `/books/new`, `/books/{isbn}/edit`, удаление | → вход | 403 | ✅ | ✅ |
 | `/loans`, `/reports` | → вход | 403 | ✅ | ✅ |
 | `/me/loans` | → вход | ✅ | 403 | 403 |
-| `/ws`: `/topic/loans` / `/user/queue/notifications` | → вход | — / ✅ | ✅ / — | ✅ / — |
+| STOMP `/topic/loans` / `/user/queue/notifications` | нет CONNECT без JWT | — / ✅ | ✅ / — | ✅ / — |
 
-Войти в веб-интерфейс можно любой учётной записью (админ из env, читатель после регистрации,
+Войти можно любой учётной записью (админ из env, читатель после регистрации на `/register`,
 библиотекарь, созданный админом) на странице `/login`.
 
 ## API
@@ -578,47 +628,46 @@ mvn clean verify     # тесты + отчёт JaCoCo + проверка пор�
 | `LibraryApiIntegrationTest` | `@SpringBootTest` + Testcontainers | 24 | сценарии REST ЛР 3–5 |
 | `EntitiesValidationTest` | unit | 20 | инварианты сущностей |
 | `LibraryLab2Test`, `LibraryTest` | unit | 13 | классы ЛР 1–2 |
-| `WebPagesIntegrationTest` | `@SpringBootTest` + MockMvc + Testcontainers | 24 | каталог, HTMX-фрагменты, формы, PRG, конфликт версий, выдачи, «Мои книги», отчёты, напоминание при загрузке |
-| `WebSecurityIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` | 9 | вход через форму, сессия, CSRF, меню по ролям, страницы 403/404, API без сессии |
-| `WebSocketIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` + STOMP-клиент | 4 | `/topic/loans` после фиксации, читателю тема закрыта, личная очередь только владельцу, `/ws` без входа |
+| `WebSocketIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` + STOMP-клиент | 6 | вход по JWT в CONNECT, `/topic/loans` после фиксации, читателю тема закрыта, личная очередь только владельцу, отказ без токена, с поддельным токеном и с чужого Origin |
 | `DueSoonNotifierTest` | unit + Mockito | 1 | напоминание только читателю с учётной записью |
 | `JwtRolesConverterTest`, `AdminInitializerTest` | unit | 1 + 4 | роли в JWT, администратор при старте |
-| **Итого** | | **283** | |
+| **Итого (бэкенд)** | | **252** | |
 
-Покрытие (JaCoCo): строки **86,1 %**, инструкции 85,8 %, ветви 73,0 %; порог — 60 % по
+Тесты страниц Thymeleaf (`WebPagesIntegrationTest`, `WebSecurityIntegrationTest`) удалены вместе со страницами.
+
+**Фронтенд:** `cd frontend && npm test` — Vitest, 7 тестов (`src/logic.test.js`): чтение JWT, правила
+доступа к страницам, цвет корешка, даты и склонения. Плюс ручная проверка в браузере (сценарий ниже).
+
+Покрытие бэкенда (JaCoCo): строки **84,3 %**, инструкции 83,9 %, ветви 71,3 %; порог — 60 % по
 инструкциям и ветвям. Отчёт: `target/site/jacoco/index.html`. Open Library в тестах не
 вызывается: `MockRestServiceServer` или Mockito.
 
 ## Сценарий проверки лабы
 
-> Как объяснить преподавателю, что сделано и как это работает, — в [`docs/lab8/LAB8_DEFENSE.md`](docs/lab8/LAB8_DEFENSE.md).
+> Как устроен фронтенд и что сказать преподавателю — в [`docs/lab8-vue/VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md).
 
-Запустите приложение (раздел «Запуск»), создайте библиотекаря и читателя (раздел «Роли»). Далее
-— в браузере, 5–10 минут:
+Запустите бэкенд и фронтенд (раздел «Запуск»), создайте библиотекаря (раздел «Роли»). Далее —
+в браузере на <http://localhost:5173>, 5–10 минут:
 
-1. **Задание 5, вход.** <http://localhost:8080/loans> без входа → перенаправление на `/login`.
-   Неверный пароль → «Неверное имя пользователя или пароль». Вход библиотекарем → каталог.
-2. **Задание 1, макет и меню.** В меню у библиотекаря «Каталог, Выдачи, Отчёты», у читателя —
-   «Каталог, Мои книги»; справа имя и «Выйти». <http://localhost:8080/nope> → страница 404.
-3. **Задания 2 и 4, каталог.** Введите в поле «Автор» «блох» — таблица обновится без перезагрузки
-   (в DevTools → Network запрос с заголовком `HX-Request`, ответ — только `<div id="books-table">`).
-   Добавьте 10+ книг (`POST /api/books/import`) — «Вперёд →» работает без перезагрузки, поиск
-   сохраняется в адресе. Откройте карточку — авторы, год, «N из M», обложка.
-4. **Задание 3, формы.** «Добавить книгу» → пустое название и год 1000 → ошибки под полями,
-   введённое сохранено. Исправьте → карточка с «Книга … добавлена»; F5 — сообщения нет.
-   Откройте «Изменить» в двух вкладках, сохраните в первой, затем во второй → «Книгу уже
-   изменил другой пользователь… Обновить страницу».
-5. **Задание 4, удаление.** «Удалить» → подтверждение → строка исчезает.
-6. **Задание 6, выдачи.** `/loans`: выдайте книгу (билет + ISBN) — обновилась только таблица,
-   сверху «Книга … выдана». Попробуйте выдать недоступную книгу — ошибка над формой.
-   «Возврат» — строка исчезла. Войдите читателем → «Мои книги».
-7. **Задание 7, WebSocket.** Откройте `/loans` в двух вкладках, выдайте книгу в одной — во второй
-   строка появится без перезагрузки.
-8. **Доп. задание.** Задайте `APP_DUE_SOON_CRON='0 * * * * *'`, выдайте читателю книгу со сроком
-   через 2 дня (категория/дата) и держите его страницу открытой — через минуту появится
-   всплывающее «Через 2 дня … нужно вернуть книгу …». Тестом:
-   `mvn test -Dtest=WebSocketIntegrationTest`.
-9. **Итог:** `mvn clean verify` → 283 теста, BUILD SUCCESS.
+1. **Задание 5, регистрация и вход.** `/register` → отправить пустую форму → ошибки под полями;
+   заполнить → вход сразу, сообщение с номером билета. `/loans` у читателя → страница 403.
+2. **Задание 1, макет.** У читателя меню «Каталог, Мои книги», у библиотекаря «Каталог, Выдачи,
+   Отчёты»; справа имя, роль и зелёная точка WebSocket. `/nope` → страница 404.
+3. **Задания 2 и 4, каталог.** Введите «java» — через 300 мс таблица обновится, адрес станет
+   `?title=java` (DevTools → Network: один запрос `/api/books/search`). F5 — поиск сохранён.
+   Откройте карточку — корешок или обложка, точки экземпляров, сведения Open Library.
+4. **Задание 3, формы.** «Добавить книгу» → пустое название, год 1000 → ошибки под полями.
+   Исправьте → карточка с сообщением; F5 — сообщения нет. Откройте «Изменить», измените ту же
+   книгу через API или во второй вкладке, сохраните → плашка о конфликте версий.
+5. **Задание 4, удаление.** «Удалить» → окно подтверждения → строка уезжает из таблицы.
+6. **Задание 6, выдачи.** `/loans`: выдайте книгу → сообщение над формой, строка в таблице.
+   Выдайте книгу без свободных экземпляров → ошибка над формой, введённое осталось. «Принять».
+   Войдите читателем → «Мои книги» с отсчётом дней и штампом просрочки.
+7. **Задание 7, WebSocket.** Откройте `/loans`, выдайте книгу через API (`POST /api/loans` с токеном)
+   или в другом браузере — строка появится и подсветится без перезагрузки.
+8. **Доп. задание.** Читатель с книгой, срок которой через ≤ 2 дня, при входе видит напоминание;
+   рассылку по расписанию проверяет `mvn test -Dtest=WebSocketIntegrationTest`.
+9. **Итог:** `mvn clean verify` → 252 теста, BUILD SUCCESS; `cd frontend && npm test` → 7 passed.
 
 ## Решение проблем
 
@@ -635,6 +684,9 @@ mvn clean verify     # тесты + отчёт JaCoCo + проверка пор�
 | `/api/reports/files` пустой | отчёт пишется в 08:00; для проверки `APP_OVERDUE_CRON='0 * * * * *'` |
 | `curl …/files/../application.properties` даёт 404/401, а не 400 | curl сам убирает `../`; добавьте `--path-as-is` |
 | ЛР 5 не стартует после запуска ЛР 6/7 на том же томе | том `library-db-data` общий; ЛР 5 не переживёт V5–V7. Для чистой БД — `docker compose down -v` (**удалит данные**) |
+| Фронтенд: в шапке серая точка, таблица выдач не обновляется сама | WebSocket не подключился: бэкенд не запущен, или страница открыта не с адреса из `app.web.allowed-origins` (по умолчанию `http://localhost:5173`) |
+| Фронтенд: «Нет связи с сервером» | бэкенд не на `:8080` — запустите его или задайте `BACKEND_URL` перед `npm run dev` |
+| `docker compose up -d`: `container name "/library-postgres" is already in use` | контейнер с этим именем создан прошлой лабой; используйте его (`docker start library-postgres`) или отдельную БД на другом порту и `DB_PORT` |
 | `permission denied … /var/run/docker.sock` | `sudo usermod -aG docker $USER`, перелогиниться |
 | Тесты падают с `Could not find a valid Docker environment` | Testcontainers не видит Docker: запустить Docker, проверить `docker ps` |
 | 401 на всех запросах с токеном | токен истёк (15 мин) — новый `POST /api/auth/login` или `/api/auth/refresh` |
@@ -643,7 +695,8 @@ mvn clean verify     # тесты + отчёт JaCoCo + проверка пор�
 
 | Файл | О чём |
 |---|---|
-| [`docs/lab8/LAB8_DEFENSE.md`](docs/lab8/LAB8_DEFENSE.md) | **как защитить ЛР 8**: теория с нуля, как работает каждое задание по шагам, план показа, вопросы преподавателя с ответами |
+| [`docs/lab8-vue/VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md) | **Vue с нуля на этом проекте**: SPA, компоненты, реактивность, роутер, Pinia, JWT, STOMP, задания ЛР 8, вопросы на защите |
+| [`docs/lab8/LAB8_DEFENSE.md`](docs/lab8/LAB8_DEFENSE.md) | версия на Thymeleaf — **как защитить ЛР 8**: теория с нуля, как работает каждое задание по шагам, план показа, вопросы преподавателя с ответами |
 | [`docs/lab8/HTMX_GUIDE.md`](docs/lab8/HTMX_GUIDE.md) | веб-интерфейс Thymeleaf + HTMX с нуля: теория, каждый атрибут `hx-*`, HTTP-запросы по шагам, CSRF, WebSocket, вопросы на защите |
 | [`docs/lab8/LAB8_COMPLETE_GUIDE.md`](docs/lab8/LAB8_COMPLETE_GUIDE.md) | полное руководство ЛР 8: по главе на задание, решения, тесты |
 | [`docs/lab8/API_EXAMPLES.md`](docs/lab8/API_EXAMPLES.md) | все эндпоинты и веб-страницы с реальными ответами |
@@ -678,7 +731,8 @@ mvn clean verify     # тесты + отчёт JaCoCo + проверка пор�
 | 5 | Поиск, пагинация и тестирование | [`JAVA_LAB_5`](https://github.com/Atambek07/JAVA_LAB_5) |
 | 6 | Spring Security и JWT | [`JAVA_LAB_6`](https://github.com/Atambek07/JAVA_LAB_6) |
 | 7 | Внешние сервисы, многопоточность, файлы, фоновые задачи | [`JAVA_LAB_7`](https://github.com/Atambek07/JAVA_LAB_7) |
-| **8** | **Веб-интерфейс Thymeleaf + HTMX, WebSocket** | [`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8) |
+| 8 | Веб-интерфейс Thymeleaf + HTMX, WebSocket | [`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8) |
+| **8 (Vue)** | **Веб-интерфейс SPA на Vue 3, JWT, STOMP по JWT** | [`JAVA_LAB_8_VUE`](https://github.com/Atambek07/JAVA_LAB_8_VUE) |
 
 ## Автор
 
