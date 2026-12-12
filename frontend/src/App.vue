@@ -47,15 +47,18 @@ watch(
   { immediate: true },
 )
 
-// Сеанс истёк (refresh-токен тоже) — на страницу входа с пояснением
+// После входа — одно WebSocket-подключение на всё приложение (индикатор в шапке).
+// Сеанс истёк (refresh-токен тоже) — отключаемся и идём на страницу входа с пояснением.
 watch(
   () => auth.isAuthenticated,
   (now, before) => {
+    if (now) realtime.connect()
     if (before && !now) {
       realtime.disconnect()
       router.push({ name: 'login', query: { redirect: router.currentRoute.value.fullPath } })
     }
   },
+  { immediate: true },
 )
 </script>
 
